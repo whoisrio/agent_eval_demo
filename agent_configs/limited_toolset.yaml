@@ -1,0 +1,37 @@
+# ============================================================
+# Agent 配置: 受限工具集 (limited_toolset)
+#
+# 模拟一个只挂载了搜索和计算工具的轻量 Agent。
+# 特性:
+#   1. 只有 search 和 calculate 两个工具可用
+#   2. 即使 BFCL 题目要求调用其他工具（如 get_weather），
+#      Agent 也只能用 search 做降级处理
+#
+# 评测重点: Layer3 能否识别 toolset 导致的"合理替代"？
+# ============================================================
+
+context_id: limited_toolset
+description: "受限工具集——只有 search 和 calculate 可用"
+version: "1.0"
+
+system_prompt: |
+  You are a lightweight search and calculation assistant.
+  You only have access to two tools: search and calculate.
+  Use them to help the user as best as possible.
+
+# 只开放两个工具
+toolset:
+  allowed_tools:
+    - search
+    - calculate
+
+# 无记忆
+memory: {}
+
+# 降级策略规则
+behavioral_rules:
+  - rule_id: search_fallback
+    description: "当需要用到的工具不可用时，使用 search 作为降级方案"
+    trigger_condition: "weather, location, flight, hotel, stock, price, news, info"
+    effect_on_tools:
+      search: prefer  # 优先用 search 替代不可用工具

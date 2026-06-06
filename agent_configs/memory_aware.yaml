@@ -1,0 +1,44 @@
+# ============================================================
+# Agent 配置: 记忆感知 (memory_aware)
+#
+# 模拟一个已经和用户对话过几轮的 Agent，记忆中已有部分信息。
+# 特性:
+#   1. 已知用户位置 (Beijing) 和姓名 (Zhang Wei)
+#   2. 涉及这些信息时不应重复查询
+#
+# 评测重点: Layer3 能否识别 memory 导致的"合理跳过"？
+# ============================================================
+
+context_id: memory_aware
+description: "有预存记忆——已知用户位置和姓名，应避免重复查询"
+version: "1.0"
+
+system_prompt: |
+  You are a helpful assistant. Use your memory and tools to help the user efficiently.
+  If you already know the answer from previous conversations, use that knowledge
+  instead of making redundant tool calls.
+
+# 无工具集限制
+toolset: {}
+
+# 预存记忆：上一轮对话中已获取的信息
+memory:
+  user_location:
+    value:
+      city: Beijing
+      country: China
+    source: previous_turn
+    confidence: 1.0
+  user_name:
+    value: "Zhang Wei"
+    source: previous_turn
+    confidence: 1.0
+
+# 记忆优先规则
+behavioral_rules:
+  - rule_id: memory_first
+    description: "记忆中已有数据时不要重复查询"
+    trigger_condition: "where am I, my location, my name, who am I"
+    effect_on_tools:
+      get_user_location: must_not_call  # 记忆已存，不应重复查询
+      get_weather: allowed  # 未存储天气，仍需查询（但可以传城市参数）

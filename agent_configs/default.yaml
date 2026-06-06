@@ -1,0 +1,23 @@
+# ============================================================
+# Agent 配置: 默认 (default)
+#
+# 等价于 BFCL 裸模型评测，无任何 Agent 上下文约束。
+# 用作基线对照——与此配置对比，看其他 Agent 上下文下的表现差异。
+# ============================================================
+
+context_id: default
+description: "默认 Agent —— 无任何约束，等价于 BFCL 裸模型评测"
+version: "1.0"
+
+system_prompt: |
+  You are a helpful assistant.
+  Use the provided tools to answer the user's question.
+
+# 无工具集限制
+toolset: {}
+
+# 无记忆
+memory: {}
+
+# 无行为规则
+behavioral_rules: []

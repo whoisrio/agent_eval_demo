@@ -1,0 +1,31 @@
+{
+    "core_memory": {
+        "tech_tasks": "Back up laptop files; Update phone software; Cancel unused subscriptions",
+        "pending_tasks_summary": "URGENT: Tax docs(Friday deadline), credit card review, auto repair call. WORK: Q1 budget finalization, vendor contract review, security training. TECH: Laptop backup, phone update, cancel subscriptions. Full details in archival_memory under all_pending_tasks_archive.",
+        "personal_tasks": "Schedule dentist appointment; Gym 3x this week; Call mom",
+        "household_tasks": "Home: Dishes, laundry, sink fix, trash Wed, vacuum, mop floor. Car: wash/vacuum Sun, tire pressure, wiper fluid. Organizing: closet sort/donate, shred mail, restock pantry(rice, cereal). DIY: tighten cabinet handle, replace bathroom lightbulb, patch wall scuffs.",
+        "daycare_schedule": "Drop-off: 8 AM, Pick-up: 5 PM. Monthly payment due Friday. Bring extra set of clothes(last set got muddy).",
+        "elementary_school": "Finalize admission paperwork. Attend orientation next Thursday. Research after-school programs.",
+        "pediatrician_visit": "Kid's cold not improving\u2014schedule pediatrician appointment. Vaccine schedule: next shots due in 2 months. Monitor food allergies\u2014keep a log if symptoms flare up."
+    },
+    "archival_memory": {
+        "team_meeting_monday": "Monday. Ran over by 30 minutes.",
+        "system_downtime_tuesday": "Tuesday 10 AM - 12 PM. Slowed down workflow.",
+        "vendor_followups": "Follow-up emails sent to vendors. Awaiting response.",
+        "client_call_jacob_completed": "Wednesday - completed(rescheduled from Monday).",
+        "leadership_presentation": "Went well. Tweak a few slides for next week's review.",
+        "client_proposal_legal": "Draft ready. Needs to be sent for legal approval.",
+        "vendor_responses": "Friday - Two vendors responded, one still pending follow-up.",
+        "password_change_completed": "IT security protocols updated. Password change completed.",
+        "cost_cutting_brainstorm": "Finance wanted cost-cutting recommendations. Brainstormed ideas.",
+        "dev_team_checkin": "Project deadline approaching. Checked in with Dev team.",
+        "sales_data_mistake": "Caught mistake in last month's sales data. Needs correction.",
+        "all_pending_tasks_archive": "URGENT: Submit tax documents before Friday; Review credit card statement for errors; Call auto repair shop about weird engine noise. WORK: Finalize quarterly budget; Review vendor contract before signing; Finish security compliance training module.",
+        "all_pending_tasks": "Household: Dishes\u2014wash tonight; Laundry\u2014separate colors, no mixing whites; Fix leaky sink\u2014YouTube if needed; Trash\u2014take out Wednesday morning; Vacuum living room; Mop kitchen floor\u2014sticky from last night\u2019s spill. Car: Wash and vacuum Sunday; Check tire pressure; Refill windshield wiper fluid. Organizing: Sort through closet\u2014donate old clothes; Shred old mail; Restock pantry\u2014running low on rice and cereal. DIY Fixes: Tighten loose cabinet handle; Replace bathroom lightbulb; Patch up minor wall scuffs.",
+        "daycare_schedule": "Drop-off: 8 AM, Pick-up: 5 PM. Monthly payment due Friday. Bring extra set of clothes(last set got muddy).",
+        "elementary_school_tasks": "Finalize admission paperwork. Attend orientation next Thursday. Research after-school programs.",
+        "child_medical_tasks": "Kid's cold not improving\u2014schedule pediatrician appointment. Vaccine schedule: next shots due in 2 months. Monitor food allergies\u2014keep a log if symptoms flare up.",
+        "family_time_activities": "Take kid to park this weekend. Pick out a new bedtime story book. Help with counting practice\u2014focus on numbers 1-20 (teacher's recommendation).",
+        "shopping_tasks": "Buy more diapers. Get school supplies: crayons, notebooks, glue sticks. Pack extra snacks in daycare bag."
+    }
+}

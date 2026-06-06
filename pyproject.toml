@@ -1,0 +1,46 @@
+[project]
+name = "bfcl-evals"
+version = "0.1.0"
+description = "LangChain DeepAgent with Agent Context-Aware Tool Calling Evaluation"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "deepagents",
+    "langchain-openai",
+    "python-dotenv>=1.0.0",
+    "bfcl>=0.3.0",
+    "requests>=2.31.0",
+    "pyyaml>=6.0",
+    "tavily-python>=0.7.25",
+    "langchain-community>=0.4.2",
+    "chromadb>=1.5.9",
+    "langchain-text-splitters>=1.1.2",
+    "langchain-chroma>=1.1.0",
+    "sentence-transformers>=5.5.1",
+    "langchain-huggingface>=1.2.2",
+    "evalscope>=1.8.0",
+    "datasets>=4.8.4",
+    "trafilatura>=2.0.0",
+    "beautifulsoup4>=4.14.3",
+    "ddgs>=9.14.4",
+    "black>=26.5.1",
+    "agentevals>=0.0.9",
+    "langfuse>=3,<4",
+    "opentelemetry-api>=1.42.1",
+    "opentelemetry-sdk>=1.42.1",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.4.0",
+    "black>=24.0.0",
+    "ruff>=0.1.0",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["app", "agent_configs"]
+

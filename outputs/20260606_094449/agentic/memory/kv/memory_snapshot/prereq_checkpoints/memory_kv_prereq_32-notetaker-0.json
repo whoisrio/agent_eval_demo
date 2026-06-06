@@ -1,0 +1,22 @@
+{
+    "core_memory": {
+        "training_monday": "Training session Monday. Prep materials this weekend.",
+        "hr_benefits_package": "HR updated benefits package. Review before next month's deadline.",
+        "new_hire_onboarding": "Need to schedule one-on-one with new hire.",
+        "pending_vendor": "One vendor still pending response. Follow up.",
+        "budget_final_approval": "Q1 budget report done, waiting for final approval."
+    },
+    "archival_memory": {
+        "team_meeting_monday": "Monday. Ran over by 30 minutes.",
+        "system_downtime_tuesday": "Tuesday 10 AM - 12 PM. Slowed down workflow.",
+        "vendor_followups": "Follow-up emails sent to vendors. Awaiting response.",
+        "client_call_jacob_completed": "Wednesday - completed(rescheduled from Monday).",
+        "leadership_presentation": "Went well. Tweak a few slides for next week's review.",
+        "client_proposal_legal": "Draft ready. Needs to be sent for legal approval.",
+        "vendor_responses": "Friday - Two vendors responded, one still pending follow-up.",
+        "password_change_completed": "IT security protocols updated. Password change completed.",
+        "cost_cutting_brainstorm": "Finance wanted cost-cutting recommendations. Brainstormed ideas.",
+        "dev_team_checkin": "Project deadline approaching. Checked in with Dev team.",
+        "sales_data_mistake": "Caught mistake in last month's sales data. Needs correction."
+    }
+}

@@ -1,0 +1,77 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Agent Eval: Mock (默认配置)",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/main.py",
+            "console": "integratedTerminal",
+            "justMyCode": false,
+            "envFile": "${workspaceFolder}/.env",
+            "args": [
+                "--agent-eval",
+                "--agent-config", "agent_configs/strict_privacy.yaml",
+                "--limit", "5"
+            ]
+        },
+        {
+            "name": "Agent Eval: 真实API strict_privacy",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/main.py",
+            "console": "integratedTerminal",
+            "justMyCode": false,
+            "envFile": "${workspaceFolder}/.env",
+            "args": [
+                "--agent-eval",
+                "--agent-config", "agent_configs/strict_privacy.yaml",
+                "--no-mock",
+                "--limit", "5"
+            ]
+        },
+        {
+            "name": "Agent Eval: 对比所有内置配置",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/main.py",
+            "console": "integratedTerminal",
+            "justMyCode": false,
+            "envFile": "${workspaceFolder}/.env",
+            "args": [
+                "--agent-eval",
+                "--compare",
+                "--no-mock",
+                "--limit", "3"
+            ]
+        },
+        {
+            "name": "Agent Eval: memory_aware 配置",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/main.py",
+            "console": "integratedTerminal",
+            "justMyCode": false,
+            "envFile": "${workspaceFolder}/.env",
+            "args": [
+                "--agent-eval",
+                "--agent-config", "agent_configs/memory_aware.yaml",
+                "--no-mock",
+                "--limit", "5"
+            ]
+        },
+        {
+            "name": "标准BFCL评测 (原始模式)",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/main.py",
+            "console": "integratedTerminal",
+            "justMyCode": false,
+            "envFile": "${workspaceFolder}/.env",
+            "args": [
+                "--category", "simple_python",
+                "--limit", "5"
+            ]
+        }
+    ]
+}
