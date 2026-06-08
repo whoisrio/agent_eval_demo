@@ -16,6 +16,39 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
+# OTLP 模式：必须在任何 LangChain 导入前完成完整 OTel 初始化 + instrument
+# deepagents 内部引用了大量 langchain 模块，所以必须在 import deepagents 之前设置好
+if os.getenv("TRACE_MODE", "otlp") != "sdk":
+    _pk = os.getenv("LANGFUSE_PUBLIC_KEY", "").strip('"')
+    _sk = os.getenv("LANGFUSE_SECRET_KEY", "").strip('"')
+    if _pk and _sk:
+        import base64
+        host = os.getenv("LANGFUSE_HOST", "http://localhost:3000")
+        otlp_endpoint = f"{host}/api/public/otel/v1/traces"
+        auth = base64.b64encode(f"{_pk}:{_sk}".encode()).decode()
+
+        from opentelemetry import trace
+        from opentelemetry.sdk.resources import SERVICE_NAME, Resource
+        from opentelemetry.sdk.trace import TracerProvider
+        from opentelemetry.sdk.trace.export import BatchSpanProcessor
+        from opentelemetry.exporter.otlp.proto.http.trace_exporter import OTLPSpanExporter
+
+        service = os.getenv("OTEL_SERVICE_NAME", "bfcl-evals")
+        provider = TracerProvider(resource=Resource.create({SERVICE_NAME: service}))
+        provider.add_span_processor(
+            BatchSpanProcessor(OTLPSpanExporter(
+                endpoint=otlp_endpoint,
+                headers={"Authorization": f"Basic {auth}"},
+            ))
+        )
+        trace.set_tracer_provider(provider)
+
+        try:
+            from opentelemetry.instrumentation.langchain import LangchainInstrumentor
+            LangchainInstrumentor().instrument()
+        except ImportError:
+            pass
+
 _initialized = False
 _trace_mode: str = ""
 
@@ -30,36 +63,11 @@ def _read_config():
 
 
 def _init_otlp() -> object | None:
-    """初始化 OTel → LangChain auto-instrumentation → OTLP exporter。"""
-    endpoint = os.getenv("OTEL_EXPORTER_OTLP_ENDPOINT", "")
-    if not endpoint:
-        return None
-
-    # 1. 初始化 OTel SDK
-    from opentelemetry import trace
-    from opentelemetry.sdk.resources import SERVICE_NAME, Resource
-    from opentelemetry.sdk.trace import TracerProvider
-    from opentelemetry.sdk.trace.export import BatchSpanProcessor
-    from opentelemetry.exporter.otlp.proto.http.trace_exporter import OTLPSpanExporter
-
+    """OTLP 已在模块级初始化，这里只打印确认信息。"""
+    host = os.getenv("LANGFUSE_HOST", "http://localhost:3000")
     service = os.getenv("OTEL_SERVICE_NAME", "bfcl-evals")
-    resource = Resource.create({SERVICE_NAME: service})
-    provider = TracerProvider(resource=resource)
-    provider.add_span_processor(
-        BatchSpanProcessor(OTLPSpanExporter(endpoint=f"{endpoint}/v1/traces"))
-    )
-    trace.set_tracer_provider(provider)
-
-    # 2. 自动 instrument LangChain（捕获 LLM 调用 + 工具执行）
-    try:
-        from opentelemetry.instrumentation.langchain import LangchainInstrumentor
-
-        LangchainInstrumentor().instrument()
-    except ImportError:
-        pass
-
-    print(f"🔭 OTel tracing: {endpoint} (service={service})")
-    return None  # OTLP 不需要 callback handler
+    print(f"🔭 OTel tracing: {host}/api/public/otel/v1/traces (service={service})")
+    return None
 
 
 # ── SDK Mode ───────────────────────────────────────────────────
@@ -112,8 +120,10 @@ def _get_cached_handler() -> object | None:
 
 def get_callback() -> object | None:
     """获取 CallbackHandler。SDK 模式返回 handler，OTLP 模式返回 None。
-    
-    OTLP 模式通过全局 TracerProvider 自动捕获，不需要 callback。
+
+    OTLP 模式通过全局 TracerProvider 自动捕获。
+    注意：LangchainInstrumentor 需要一个活跃的 root span 才能正常工作。
+    调用方应在 agent.invoke 前创建 root span。
     """
     global _cached_handler
     if not _initialized:
@@ -121,6 +131,78 @@ def get_callback() -> object | None:
         _cached_handler = handler
         return handler
     return _cached_handler
+
+
+def start_trace(name: str = "agent-invoke", input_data: dict | None = None):
+    """OTLP 模式：创建 root span，使 LangchainInstrumentor 的子 span 有父 trace。
+
+    用法：
+        span_ctx = start_trace("my-task", {"messages": [...]})
+        result = agent.invoke(...)
+        span_ctx.set_output(result)
+
+    SDK 模式下返回空 context。
+    """
+    import json
+    _read_config()
+    if _trace_mode != "otlp":
+        import contextlib
+        return _OtelSpanCtx(None, None)
+
+    from opentelemetry import trace as otel_trace
+    tracer = otel_trace.get_tracer("bfcl-evals")
+    span = tracer.start_span(name)
+
+    if input_data:
+        span.set_attribute("langfuse.trace.input", json.dumps(input_data, ensure_ascii=False, default=str))
+
+    return _OtelSpanCtx(tracer, span, input_data)
+
+
+class _OtelSpanCtx:
+    """包装 OTel span，支持 context manager 和手动 set_output。"""
+
+    def __init__(self, tracer, span, input_data=None):
+        self._span = span
+        self._input = input_data
+        self._token = None
+
+    def __enter__(self):
+        if self._span:
+            from opentelemetry import trace as otel_trace
+            self._token = otel_trace.use_span(self._span, end_on_exit=True)
+            self._token.__enter__()
+        return self
+
+    def __exit__(self, *args):
+        if self._token:
+            self._token.__exit__(*args)
+
+    def set_output(self, output: dict):
+        import json
+        if self._span:
+            self._span.set_attribute(
+                "langfuse.trace.output",
+                json.dumps(_serialize_messages(output.get("messages", [])), ensure_ascii=False),
+            )
+
+
+def _serialize_messages(messages: list) -> list[dict]:
+    """将 LangChain message objects 序列化为 dict 列表。"""
+    result = []
+    for m in messages:
+        entry = {"role": getattr(m, "type", getattr(m, "role", "?"))}
+        content = getattr(m, "content", "")
+        if content:
+            entry["content"] = str(content)[:500]
+        tc = getattr(m, "tool_calls", None)
+        if tc:
+            entry["tool_calls"] = [
+                {"name": t.get("name", "?"), "args": str(t.get("args", {}))[:200]}
+                for t in tc
+            ]
+        result.append(entry)
+    return result
 
 
 def flush():
